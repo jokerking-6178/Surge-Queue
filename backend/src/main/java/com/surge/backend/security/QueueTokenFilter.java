@@ -16,6 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import javax.crypto.SecretKey;
 import java.io.IOException;
+import java.util.UUID;
 
 /**
  * Validates the queue admit token (JWT) on every request.
@@ -57,6 +58,8 @@ public class QueueTokenFilter extends OncePerRequestFilter {
 
         // If enforcement is disabled (demo mode), skip entirely
         if (!properties.isEnforceQueueToken()) {
+            // Set a generated userId for demo mode so controller accepts the request
+            request.setAttribute("userId", "anon-" + UUID.randomUUID().toString());
             filterChain.doFilter(request, response);
             return;
         }

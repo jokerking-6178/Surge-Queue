@@ -46,6 +46,7 @@ type Stats struct {
 	failed       int64
 	backend200   int64
 	backend5xx   int64
+	backend4xx   int64
 	totalWaitMs  int64
 	maxWaitMs    int64
 	startTime    time.Time
@@ -191,6 +192,9 @@ func registerWithToken(stats *Stats, userID, token string) {
 	} else if resp.StatusCode >= 500 {
 		atomic.AddInt64(&stats.backend5xx, 1)
 		atomic.AddInt64(&stats.failed, 1)
+	} else if resp.StatusCode >= 400 {
+		atomic.AddInt64(&stats.backend4xx, 1)
+		atomic.AddInt64(&stats.failed, 1)
 	}
 }
 
@@ -213,6 +217,9 @@ func registerDirect(stats *Stats, userID string) {
 		atomic.AddInt64(&stats.completed, 1)
 	} else if resp.StatusCode >= 500 {
 		atomic.AddInt64(&stats.backend5xx, 1)
+		atomic.AddInt64(&stats.failed, 1)
+	} else if resp.StatusCode >= 400 {
+		atomic.AddInt64(&stats.backend4xx, 1)
 		atomic.AddInt64(&stats.failed, 1)
 	}
 }
@@ -262,10 +269,11 @@ func printLiveStats(stats *Stats) {
 	maxWait := atomic.LoadInt64(&stats.maxWaitMs)
 	b200 := atomic.LoadInt64(&stats.backend200)
 	b5xx := atomic.LoadInt64(&stats.backend5xx)
+	b4xx := atomic.LoadInt64(&stats.backend4xx)
 
-	fmt.Printf("[%6.1fs] entered=%d admitted=%d completed=%d failed=%d | avg_wait=%.1fs max_wait=%.1fs | 2xx=%d 5xx=%d\n",
+	fmt.Printf("[%6.1fs] entered=%d admitted=%d completed=%d failed=%d | avg_wait=%.1fs max_wait=%.1fs | 2xx=%d 4xx=%d 5xx=%d\n",
 		elapsed, entered, admitted, completed, failed,
-		float64(avgWait)/1000, float64(maxWait)/1000, b200, b5xx)
+		float64(avgWait)/1000, float64(maxWait)/1000, b200, b4xx, b5xx)
 }
 
 func printFinalStats(stats *Stats) {
@@ -281,11 +289,12 @@ func printFinalStats(stats *Stats) {
 	maxWait := atomic.LoadInt64(&stats.maxWaitMs)
 	b200 := atomic.LoadInt64(&stats.backend200)
 	b5xx := atomic.LoadInt64(&stats.backend5xx)
+	b4xx := atomic.LoadInt64(&stats.backend4xx)
 
 	fmt.Printf("Duration:         %.1fs\n", elapsed)
 	fmt.Printf("Users entered:    %d\n", entered)
 	fmt.Printf("Users admitted:   %d\n", admitted)
-	fmt.Printf("Registrations:    %d (2xx=%d, 5xx=%d)\n", completed, b200, b5xx)
+	fmt.Printf("Registrations:    %d (2xx=%d, 4xx=%d, 5xx=%d)\n", completed, b200, b4xx, b5xx)
 	fmt.Printf("Failed:           %d\n", failed)
 	fmt.Printf("Avg wait time:    %.1fs\n", float64(avgWait)/1000)
 	fmt.Printf("Max wait time:    %.1fs\n", float64(maxWait)/1000)

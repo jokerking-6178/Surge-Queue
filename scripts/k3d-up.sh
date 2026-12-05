@@ -23,6 +23,19 @@ else
   k3d cluster create surge-queue --port "8080:80@loadbalancer" --port "8081:80@loadbalancer" --port "3000:80@loadbalancer" --agents 0
 fi
 
+echo "Waiting for Kubernetes to be ready..."
+for i in {1..30}; do
+  if kubectl get nodes &>/dev/null; then
+    echo "Kubernetes is ready"
+    break
+  fi
+  if [ $i -eq 30 ]; then
+    echo "Error: Kubernetes did not become ready after 90 seconds"
+    exit 1
+  fi
+  sleep 3
+done
+
 # Build images if --rebuild or if they don't exist
 if [ "$REBUILD" = true ] || ! docker image inspect queue-engine:local &>/dev/null; then
   echo "=== Building Docker images ==="

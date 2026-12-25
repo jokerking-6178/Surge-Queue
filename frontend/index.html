@@ -80,13 +80,63 @@
     <p id="admitted-error" class="field-error" role="alert" hidden></p>
   </section>
 
-  <!-- DONE -->
+  <!-- DONE / BOARDING PASS -->
   <section id="panel-done" class="panel" hidden>
-    <div class="ticket">
-      <p class="ticket__status">Registration confirmed</p>
-      <p id="ticket-id" class="ticket__id">&mdash;</p>
-      <p class="ticket__note">Save this confirmation number for your records.</p>
+    <div class="boarding-pass">
+      <div class="boarding-pass__header">
+        <h2 class="boarding-pass__title">Boarding Pass</h2>
+        <span class="boarding-pass__stamp" aria-hidden="true">CONFIRMED</span>
+      </div>
+
+      <div class="boarding-pass__details">
+        <div class="boarding-pass__row">
+          <span class="boarding-pass__label">Name</span>
+          <span id="bp-name" class="boarding-pass__value">&mdash;</span>
+        </div>
+        <div class="boarding-pass__row">
+          <span class="boarding-pass__label">Email</span>
+          <span id="bp-email" class="boarding-pass__value">&mdash;</span>
+        </div>
+        <div class="boarding-pass__row">
+          <span class="boarding-pass__label">Confirmation</span>
+          <span id="bp-confirmation" class="boarding-pass__value boarding-pass__value--mono">&mdash;</span>
+        </div>
+        <div class="boarding-pass__row">
+          <span class="boarding-pass__label">Admitted</span>
+          <span id="bp-admitted-time" class="boarding-pass__value">&mdash;</span>
+        </div>
+      </div>
+
+      <div class="boarding-pass__journey">
+        <h3 class="boarding-pass__journey-title">Your journey</h3>
+        <div class="journey-timeline">
+          <div class="journey-step">
+            <span class="journey-step__label">Joined at position</span>
+            <span id="journey-position" class="journey-step__value">&mdash;</span>
+          </div>
+          <div class="journey-step">
+            <span class="journey-step__label">Time waited</span>
+            <span id="journey-waited" class="journey-step__value">&mdash;</span>
+          </div>
+          <div class="journey-step">
+            <span class="journey-step__label">Admitted at</span>
+            <span id="journey-admitted" class="journey-step__value">&mdash;</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="token-countdown" class="boarding-pass__countdown" hidden>
+        <span class="boarding-pass__label">Token valid for</span>
+        <span id="countdown-timer" class="boarding-pass__value boarding-pass__value--mono">&mdash;</span>
+      </div>
+
+      <div class="boarding-pass__actions">
+        <button id="btn-copy" class="btn btn--secondary" type="button">Copy confirmation</button>
+        <button id="btn-print" class="btn btn--secondary" type="button">Print ticket</button>
+        <button id="btn-download" class="btn btn--secondary" type="button">Download .txt</button>
+      </div>
     </div>
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
   </section>
 
   <ol class="tracker" id="tracker" aria-label="Queue progress">

@@ -230,6 +230,219 @@ input:focus, textarea:focus {
   color: var(--text-muted);
 }
 
+/* ---- Boarding Pass ---- */
+.boarding-pass {
+  background: var(--bg-panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 20px;
+  position: relative;
+}
+
+.boarding-pass__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.boarding-pass__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.boarding-pass__stamp {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  border: 2px solid var(--green);
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  animation: stamp-appear 0.4s ease-out;
+}
+
+@keyframes stamp-appear {
+  0% { transform: scale(1.5) rotate(-15deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boarding-pass__stamp { animation: none; }
+}
+
+.boarding-pass__details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.boarding-pass__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.boarding-pass__label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.boarding-pass__value {
+  font-size: 14px;
+  color: var(--text-primary);
+  text-align: right;
+  word-break: break-word;
+}
+
+.boarding-pass__value--mono {
+  font-family: var(--font-mono);
+}
+
+.boarding-pass__journey {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--bg-panel);
+  border-radius: 4px;
+  border: 1px solid var(--hairline);
+}
+
+.boarding-pass__journey-title {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.journey-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journey-step {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.journey-step__label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.journey-step__value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--amber);
+}
+
+.boarding-pass__countdown {
+  margin-bottom: 20px;
+  padding: 12px;
+  background: rgba(53, 208, 127, 0.1);
+  border: 1px solid var(--green);
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.boarding-pass__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn--secondary {
+  background: var(--bg-panel);
+  border: 1px solid var(--hairline);
+  color: var(--text-primary);
+}
+
+.btn--secondary:hover {
+  background: var(--bg-panel-raised);
+  border-color: var(--text-muted);
+}
+
+.btn--secondary:active {
+  transform: scale(0.99);
+}
+
+/* ---- Confetti canvas ---- */
+.confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ---- Print styles ---- */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .board {
+    max-width: none;
+  }
+  .board__brand,
+  .tracker,
+  .boarding-pass__actions,
+  .confetti-canvas {
+    display: none !important;
+  }
+  .boarding-pass {
+    background: #fff;
+    border: 2px solid #000;
+    color: #000;
+  }
+  .boarding-pass__title,
+  .boarding-pass__value,
+  .boarding-pass__label,
+  .journey-step__value,
+  .journey-step__label {
+    color: #000;
+  }
+  .boarding-pass__stamp {
+    color: #000;
+    border-color: #000;
+  }
+  .boarding-pass__journey {
+    background: #f5f5f5;
+    border-color: #000;
+  }
+  .boarding-pass__countdown {
+    background: #f5f5f5;
+    border-color: #000;
+  }
+  .panel {
+    background: #fff;
+    border: none;
+    padding: 0;
+  }
+  #panel-landing,
+  #panel-waiting,
+  #panel-admitted {
+    display: none !important;
+  }
+  #panel-done {
+    display: block !important;
+  }
+}
+
 /* ---- Progress tracker ---- */
 .tracker {
   list-style: none;
@@ -265,4 +478,17 @@ input:focus, textarea:focus {
 @media (max-width: 420px) {
   .row-value--big { font-size: 32px; }
   .panel { padding: 22px 18px; }
+  .boarding-pass { padding: 16px; }
+  .boarding-pass__header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .boarding-pass__actions { gap: 8px; }
+}
+
+@media (max-width: 360px) {
+  .board { max-width: 100%; }
+  .panel { padding: 18px 14px; }
+  .boarding-pass { padding: 14px; }
+  .boarding-pass__row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .boarding-pass__value { text-align: left; }
+  .journey-step { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .boarding-pass__countdown { flex-direction: column; align-items: flex-start; gap: 8px; }
 }

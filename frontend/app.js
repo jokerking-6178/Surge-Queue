@@ -38,8 +38,6 @@ const regDetails = document.getElementById('reg-details');
 const btnRegister = document.getElementById('btn-register');
 const admittedError = document.getElementById('admitted-error');
 
-const ticketId = document.getElementById('ticket-id');
-
 // Boarding pass elements
 const bpName = document.getElementById('bp-name');
 const bpEmail = document.getElementById('bp-email');
@@ -250,7 +248,6 @@ btnRegister.addEventListener('click', async () => {
       { Authorization: `Bearer ${admitToken}` }
     );
 
-    ticketId.textContent = result.registration_id || '\u2014';
     sessionStorage.removeItem('surgeQueueUserId');
 
     // populate boarding pass

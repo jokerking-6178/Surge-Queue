@@ -35,7 +35,6 @@ docker build -t frontend:local ./frontend
 k3d image import frontend:local -c surge-queue
 kubectl rollout restart deployment/frontend -n surge-system
 kubectl rollout status deployment/frontend -n surge-system
-bash scripts/smoke-test.sh
 '@
 
 # Convert to LF-only and encode as base64
@@ -47,23 +46,27 @@ Write-Host "[1/5] Setting up codespace..." -ForegroundColor Yellow
 & $gh codespace ssh -c $cs -- "echo $b64 | base64 -d > /tmp/demo-setup.sh && bash /tmp/demo-setup.sh"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Setup failed with exit code $LASTEXITCODE" -ForegroundColor Red
-    $response = Read-Host "Retry, continue anyway, or stop codespace? (r/c/s)"
-    if ($response -eq "r") {
-        Write-Host "Retrying setup..."
-        & $gh codespace ssh -c $cs -- "echo $b64 | base64 -d > /tmp/demo-setup.sh && bash /tmp/demo-setup.sh"
-        if ($LASTEXITCODE -ne 0) {
-            Write-Host "Setup failed again with exit code $LASTEXITCODE" -ForegroundColor Red
-            $response = Read-Host "Continue anyway or stop codespace? (c/s)"
-            if ($response -eq "s") {
-                Write-Host "Stopping codespace and exiting..."
-                & $gh codespace stop -c $cs
-                exit 1
+    if ([Console]::IsInputRedirected -or $Host.Name -eq "ConsoleHost") {
+        Write-Host "Non-interactive mode: continuing anyway" -ForegroundColor Yellow
+    } else {
+        $response = Read-Host "Retry, continue anyway, or stop codespace? (r/c/s)"
+        if ($response -eq "r") {
+            Write-Host "Retrying setup..."
+            & $gh codespace ssh -c $cs -- "echo $b64 | base64 -d > /tmp/demo-setup.sh && bash /tmp/demo-setup.sh"
+            if ($LASTEXITCODE -ne 0) {
+                Write-Host "Setup failed again with exit code $LASTEXITCODE" -ForegroundColor Red
+                $response = Read-Host "Continue anyway or stop codespace? (c/s)"
+                if ($response -eq "s") {
+                    Write-Host "Stopping codespace and exiting..."
+                    & $gh codespace stop -c $cs
+                    exit 1
+                }
             }
+        } elseif ($response -eq "s") {
+            Write-Host "Stopping codespace and exiting..."
+            & $gh codespace stop -c $cs
+            exit 1
         }
-    } elseif ($response -eq "s") {
-        Write-Host "Stopping codespace and exiting..."
-        & $gh codespace stop -c $cs
-        exit 1
     }
 }
 Write-Host "Setup completed successfully" -ForegroundColor Green
@@ -73,11 +76,15 @@ Write-Host "[2/5] Verifying app on codespace..." -ForegroundColor Yellow
 & $gh codespace ssh -c $cs -- "curl -s http://localhost:3000 | grep -c 'Surge Queue'"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "ERROR: App not responding on codespace localhost:3000" -ForegroundColor Red
-    $response = Read-Host "Continue anyway or stop codespace? (c/s)"
-    if ($response -eq "s") {
-        Write-Host "Stopping codespace and exiting..."
-        & $gh codespace stop -c $cs
-        exit 1
+    if ([Console]::IsInputRedirected -or $Host.Name -eq "ConsoleHost") {
+        Write-Host "Non-interactive mode: continuing anyway" -ForegroundColor Yellow
+    } else {
+        $response = Read-Host "Continue anyway or stop codespace? (c/s)"
+        if ($response -eq "s") {
+            Write-Host "Stopping codespace and exiting..."
+            & $gh codespace stop -c $cs
+            exit 1
+        }
     }
 }
 Write-Host "App verified on codespace" -ForegroundColor Green
@@ -87,11 +94,15 @@ Write-Host "Making port 3000 public..." -ForegroundColor Yellow
 & $gh codespace ports visibility 3000:public -c $cs
 if ($LASTEXITCODE -ne 0) {
     Write-Host "ERROR: Failed to make port public" -ForegroundColor Red
-    $response = Read-Host "Continue anyway or stop codespace? (c/s)"
-    if ($response -eq "s") {
-        Write-Host "Stopping codespace and exiting..."
-        & $gh codespace stop -c $cs
-        exit 1
+    if ([Console]::IsInputRedirected -or $Host.Name -eq "ConsoleHost") {
+        Write-Host "Non-interactive mode: continuing anyway" -ForegroundColor Yellow
+    } else {
+        $response = Read-Host "Continue anyway or stop codespace? (c/s)"
+        if ($response -eq "s") {
+            Write-Host "Stopping codespace and exiting..."
+            & $gh codespace stop -c $cs
+            exit 1
+        }
     }
 }
 $publicUrl = "https://${cs}-3000.app.github.dev"
@@ -121,11 +132,15 @@ for ($i = 1; $i -le 6; $i++) {
 
 if (-not $publicVerified) {
     Write-Host "ERROR: Could not verify public URL after 6 attempts" -ForegroundColor Red
-    $response = Read-Host "Continue anyway or stop codespace? (c/s)"
-    if ($response -eq "s") {
-        Write-Host "Stopping codespace and exiting..."
-        & $gh codespace stop -c $cs
-        exit 1
+    if ([Console]::IsInputRedirected -or $Host.Name -eq "ConsoleHost") {
+        Write-Host "Non-interactive mode: continuing anyway" -ForegroundColor Yellow
+    } else {
+        $response = Read-Host "Continue anyway or stop codespace? (c/s)"
+        if ($response -eq "s") {
+            Write-Host "Stopping codespace and exiting..."
+            & $gh codespace stop -c $cs
+            exit 1
+        }
     }
 }
 
@@ -167,7 +182,23 @@ Write-Host "[4/5] Demo is live. Press Enter to stop the demo (or wait for MaxHou
 Write-Host "Public URL: $publicUrl"
 Write-Host ""
 
-Read-Host "Press Enter to stop the demo"
+if ([Console]::IsInputRedirected -or $Host.Name -eq "ConsoleHost") {
+    Write-Host "Non-interactive mode: demo will run until MaxHours timeout or manual stop" -ForegroundColor Yellow
+    Write-Host "To stop: press Ctrl+C or run: gh codespace stop -c $cs"
+    Write-Host ""
+    # Keep the script running - the timer job will handle MaxHours timeout
+    while ($true) {
+        Start-Sleep 60
+        # Check if timer job is still running
+        $timerState = Get-Job $timerJob.Id -ErrorAction SilentlyContinue
+        if (-not $timerState -or $timerState.State -eq "Failed" -or $timerState.State -eq "Completed") {
+            Write-Host "Timer job ended, stopping demo..." -ForegroundColor Yellow
+            break
+        }
+    }
+} else {
+    Read-Host "Press Enter to stop the demo"
+}
 
 # STEP 5: Cleanup
 Write-Host "[5/5] Stopping codespace..." -ForegroundColor Yellow

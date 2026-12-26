@@ -250,11 +250,28 @@ btnRegister.addEventListener('click', async () => {
 
     sessionStorage.removeItem('surgeQueueUserId');
 
-    // populate boarding pass
-    populateBoardingPass(result.registration_id, regName.value.trim(), regEmail.value.trim());
-
-    showPanel('done');
-    triggerConfetti();
+    // populate boarding pass - if this fails, show simple confirmation
+    try {
+      populateBoardingPass(result.registration_id, regName.value.trim(), regEmail.value.trim());
+      showPanel('done');
+      triggerConfetti();
+    } catch (boardingPassErr) {
+      console.error('Boarding pass rendering failed:', boardingPassErr);
+      // Fallback: show a simple inline confirmation
+      const donePanel = document.getElementById('panel-done');
+      donePanel.innerHTML = `
+        <div class="ticket">
+          <p class="ticket__status">Registration confirmed</p>
+          <p class="ticket__id"></p>
+          <p class="ticket__note">Save this confirmation number for your records.</p>
+        </div>
+      `;
+      const ticketId = donePanel.querySelector('.ticket__id');
+      if (ticketId) {
+        ticketId.textContent = result.registration_id || '\u2014';
+      }
+      showPanel('done');
+    }
   } catch (err) {
     if (err.status === 401) {
       admittedError.textContent = 'Your queue token was rejected. Refresh and rejoin the queue.';
